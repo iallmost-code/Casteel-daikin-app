@@ -6717,6 +6717,71 @@ selectFamily();
 })();
 </script>
 
+<style id="heat-strip-style">
+html body main#field-content.shell .hs{margin:0 0 26px;padding:20px;border:1px solid #305269;border-radius:14px;background:#0a2335;color:#e2eef7;font-size:14px;line-height:1.5}
+.hs h3{font-size:17px!important;margin:0 0 4px!important;color:#e4f2fc!important;letter-spacing:0!important}
+.hs p{margin:4px 0 12px;color:#adc4d5}
+.hs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+.hs label{display:grid;gap:6px;font-size:12px;font-weight:650;color:#b7ccda}
+.hs :is(select,input){width:100%;min-width:0;box-sizing:border-box;background:#061a2a;color:#e7f4ff;border:1px solid #34596f;border-radius:8px;font:16px system-ui;padding:11px;min-height:46px}
+.hs button{cursor:pointer;border:1px solid #3e6c87;border-radius:7px;background:#0b2b41;color:#bde9fb;padding:10px 12px;font:600 13px system-ui;min-height:44px}
+.hs-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px}
+.hs-box{border:1px solid #39738c;border-radius:12px;background:linear-gradient(140deg,#123d53,#0a263a);padding:14px}
+.hs-box span{display:block;font-size:11px;letter-spacing:1.5px;color:#80dbf5;text-transform:uppercase}
+.hs-box b{display:block;font-size:30px;line-height:1.3;color:#c9f7ff}
+.hs-box small{display:block;font-size:12px;color:#a8c4d4}
+.hs-box.ok{border-color:#3f8f6a}.hs-box.ok b{color:#9ff0c4}
+.hs-box.bad{border-color:#c0564f;background:#3a1717}.hs-box.bad b{color:#ffb4ac}
+.hs-box.na b{color:#ebd39d}
+.hs details{margin-top:14px}
+html body main#field-content.shell .hs details>summary{cursor:pointer;color:#9ee6ff!important;font-weight:650;background:none!important;border:0!important;padding:8px 0!important;box-shadow:none!important}
+.hs :is(button,select,input):focus-visible{outline:2px solid #6bddff;outline-offset:3px}
+</style>
+<script id="heat-strip-script">
+(function(){
+const $=id=>document.getElementById(id);
+const guide=$('airflow-guide'),card=$('reference-66');
+if(!guide||!card)return;
+// Minimum CFM comes straight from the guide's own Table 8 card (IO-4011B page 12), so the two never drift apart.
+const t=card.querySelector('table');if(!t||!t.querySelector('thead'))return;
+const kws=Array.from(t.querySelectorAll('thead th')).slice(1).map(h=>h.textContent.trim().replace(/kW$/,''));
+const mins={};t.querySelectorAll('tbody tr').forEach(r=>{const c=Array.from(r.cells,x=>x.textContent.trim());mins[c[0]]=c.slice(1)});
+// Voltage correction printed with the formula in IO-4011B: .96 (230V), .92 (220V), .87 (208V).
+const vc={'230':0.96,'220':0.92,'208':0.87};
+const root=document.createElement('section');root.className='hs';root.id='heat-strip-check';
+root.innerHTML=`<h3>Heat strip check · AMST</h3><p>Checks an AMST heater kit against the minimum airflow in IO-4011B Table 8 and works out the temperature rise with the formula printed in the same manual.</p>
+<div class="hs-grid"><label>Model<select id="hs-model">${Object.keys(mins).map(m=>`<option>${m}</option>`).join('')}</select></label>
+<label>Heater kit<select id="hs-kw">${kws.map(k=>`<option value="${k}">${k} kW</option>`).join('')}</select></label>
+<label>Supply voltage<select id="hs-volt"><option value="230">230 V</option><option value="220">220 V</option><option value="208">208 V</option></select></label>
+<label>Airflow (CFM)<input id="hs-cfm" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 1200"></label></div>
+<button type="button" id="hs-use-tap">Use the tap selected above</button>
+<div class="hs-out" aria-live="polite"><div class="hs-box" id="hs-min-box"><span>Minimum airflow</span><b id="hs-min">—</b><small id="hs-min-note"></small></div>
+<div class="hs-box" id="hs-rise-box"><span>Temperature rise</span><b id="hs-rise">—</b><small id="hs-rise-note">Enter the airflow.</small></div></div>
+<details id="hs-reverse"><summary>Measured the rise? Estimate the airflow</summary><div class="hs-grid"><label>Measured rise (°F)<input id="hs-measured" type="number" inputmode="decimal" min="1" step="0.1" placeholder="e.g. 25"></label></div>
+<div class="hs-out"><div class="hs-box"><span>Estimated airflow</span><b id="hs-est">—</b><small>The same formula solved for CFM, using the kit and voltage above. It assumes the kit puts out its full nominal kW, so check amps if the answer looks off.</small></div></div></details>
+<p class="ag-small">Formula from IO-4011B: rise = kW × 3412 × voltage correction ÷ (1.08 × CFM); correction .96 at 230 V, .92 at 220 V, .87 at 208 V. The manual’s printed rise table can differ from the formula by about 1 °F. Table 8 values are absolute minimums, not recommended airflow; follow the nameplate’s minimum blower setting.</p>`;
+guide.after(root);
+function num(v){const n=Number(v);return Number.isFinite(n)&&n>0?n:null}
+function update(){
+ const model=$('hs-model').value,i=kws.indexOf($('hs-kw').value),kw=parseFloat($('hs-kw').value),c=vc[$('hs-volt').value],cfm=num($('hs-cfm').value);
+ const min=mins[model][i],listed=/^\d+$/.test(min);const box=$('hs-min-box');box.className='hs-box';
+ if(!listed){$('hs-min').textContent='Not listed';$('hs-min-note').textContent='Table 8 lists no '+kw+' kW kit for '+model+'.';box.classList.add('na')}
+ else{$('hs-min').textContent=Number(min).toLocaleString('en-US')+' CFM';
+  if(cfm===null)$('hs-min-note').textContent='Table 8 minimum for this kit.';
+  else if(cfm>=Number(min)){$('hs-min-note').textContent=cfm.toLocaleString('en-US')+' CFM is at or above the minimum.';box.classList.add('ok')}
+  else{$('hs-min-note').textContent=cfm.toLocaleString('en-US')+' CFM is BELOW the minimum. Raise the airflow before running this kit.';box.classList.add('bad')}}
+ if(!listed){$('hs-rise').textContent='—';$('hs-rise-note').textContent='Unsupported model/kit combination.';$('hs-est').textContent='—';return;}
+ if(cfm===null){$('hs-rise').textContent='—';$('hs-rise-note').textContent='Enter the airflow.'}
+ else{const r=kw*3412*c/(1.08*cfm);$('hs-rise').textContent=Math.round(r)+' °F';$('hs-rise-note').textContent=kw+' kW at '+$('hs-volt').value+' V and '+cfm.toLocaleString('en-US')+' CFM ('+r.toFixed(1)+' °F by the formula).'}
+ const m=num($('hs-measured').value);$('hs-est').textContent=m===null?'—':Math.round(kw*3412*c/(1.08*m)).toLocaleString('en-US')+' CFM';
+}
+$('hs-use-tap').addEventListener('click',()=>{
+ const fam=$('ag-family').value,cfm=($('ag-cfm').textContent||'').replace(/[^\d]/g,'');
+ if(fam!=='amst'||!cfm){$('hs-rise-note').textContent='Pick an AMST model and tap in the airflow lookup above first.';return}
+ const m=$('ag-model').value;if(!Object.hasOwn(mins,m)){$('hs-rise-note').textContent='Exact AMST model not found in Table 8.';return;}$('hs-model').value=m;$('hs-cfm').value=cfm;update()});
+root.addEventListener('input',update);root.addEventListener('change',update);update();
+})();
+</script>
 <style id="equipment-workspace-style">
 #page-models:checked~main #sec-models{display:block!important}html body #page-models:checked~header #field-nav label[for=page-models]{background:linear-gradient(150deg,#126898,#073950)!important;color:#fff!important;border-color:#6bd6ed!important}html body main#field-content.shell #sec-models{padding:0!important}.eu{font:14px/1.6 system-ui;color:#dcebf5}.eu-search{margin:20px 0 8px}.eu-search label{color:#97b8cc;font-size:12px}.eu-search>div{display:flex;gap:10px;margin-top:8px}.eu input{width:100%;min-width:0}.eu :is(input,button){font:14px system-ui}.eu input{background:#071c2e;color:#e8f4ff;border:1px solid #3a637c;border-radius:9px;padding:14px}.eu button,.eu-link-button{background:#104462;color:#caedff;border:1px solid #387c9c;border-radius:8px;padding:12px 15px;cursor:pointer;font-weight:650;text-decoration:none;display:inline-block}.eu button:hover{background:#195673}.eu button:focus-visible,.eu input:focus-visible,.eu a:focus-visible{outline:2px solid #80dfff;outline-offset:3px}.eu-title{display:flex;justify-content:space-between;gap:24px;align-items:center;margin:28px 0 20px}.eu h2{font-size:29px!important;margin:5px 0!important;letter-spacing:-.5px!important}.eu h3{font-size:18px!important;color:#e6f2fb!important;margin:0 0 14px!important}.eu h4{font-size:14px;margin:0 0 6px}.eu p{color:#a2bfd2;margin:5px 0 15px}.eu-kicker{color:#6bd3f4;font-size:11px;letter-spacing:2px}.eu-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.eu-stats>div{padding:18px;border:1px solid #2b5068;border-radius:12px;background:#09283d;min-width:0}.eu-stats span{color:#8eb1c9;font-size:11px}.eu-stats strong{display:block;font-size:23px;color:#d2f0ff;margin-top:6px;overflow-wrap:anywhere}.eu-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:24px 0 20px;padding-bottom:14px;border-bottom:1px solid #2b4d65}.eu-tabs button{background:transparent;color:#99b9cf;border-color:transparent}.eu-tabs button[aria-selected=true]{background:#143d53;color:#c4f3ff;border-color:#427b96}.eu-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px}.eu-card{padding:23px;border:1px solid #2b5066;border-radius:13px;background:#0a2538;min-width:0}.eu-card+.eu-card{margin-top:20px}.eu-quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}.eu-quick button{text-align:left;padding:18px}.eu-line{display:flex;justify-content:space-between;gap:18px;padding:10px 0;border-bottom:1px solid #2b485d}.eu-line span{color:#9bbbd0}.eu-line b{text-align:right;overflow-wrap:anywhere}.eu-note{padding:15px 18px;border-left:3px solid #d6a34d;background:#322a1a;color:#e3c48b;border-radius:7px;margin:18px 0}.eu-note a{color:#a3e6ff}.eu-doc{display:block;text-decoration:none;color:#bae8fd;padding:12px 0;border-bottom:1px solid #2a485b;overflow-wrap:anywhere}.eu-doc small{display:block;color:#91b4cd;font-size:11px;margin-top:4px}.eu-small{font-size:12px;color:#9bb8cc;margin-top:15px!important}.eu-scroll{overflow:auto;max-width:100%}.eu table{width:100%;border-collapse:collapse;white-space:nowrap}.eu th{color:#9dbad0!important;font-size:11px!important;text-align:left}.eu tr.eu-chosen td{background:#17445a!important}.eu-ref{display:block;width:100%;text-align:left;margin:10px 0}.eu #eu-suggestions{display:flex;flex-wrap:wrap;gap:8px}.eu #eu-status{font-size:12px;color:#a2c8df}.eu #eu-air-actions button{margin:5px 8px 15px 0}.eu [hidden]{display:none!important}#equipment-print-sheet{padding:30px;color:#111;background:white}#equipment-print-sheet a{color:#164e75;overflow-wrap:anywhere}@media(max-width:1150px){.eu-layout{grid-template-columns:1fr}.eu-stats{grid-template-columns:1fr 1fr}}@media print{body[data-print-equipment]>:not(#equipment-print-sheet){display:none!important}body[data-print-equipment]{padding:0!important;background:white!important;min-width:0!important}body[data-print-equipment] #equipment-print-sheet{display:block!important}#equipment-print-sheet dt{font-weight:bold}#equipment-print-sheet dd{margin:0 0 7px}#equipment-print-sheet p{color:#222}}
 
