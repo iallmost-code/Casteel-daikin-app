@@ -28,3 +28,7 @@ python3 -m unittest discover -s tests -v
 ```
 
 Tests run against a temporary copy of the site, including the offline update test; they do not alter service data or application files.
+
+## Cloudflare auto-deploy
+
+`wrangler.jsonc` names the Worker (`bitter-boat-3976`) and serves the repo root as static files. `.assetsignore` publishes only `index.html`, `sw.js`, `manifest.webmanifest` and `icons/*.png`; reference data, docs, tests and scripts stay private. With the Worker connected to this repo in Cloudflare (Workers & Pages > the Worker > Settings > Builds), every merge to `main` deploys by itself. Leave the build command blank and keep the deploy command `npx wrangler deploy`.
