@@ -11,7 +11,7 @@ class AuditRegressions(unittest.TestCase):
   self.g=self.b.new_page(viewport={'width':1440,'height':1000});self.g.set_default_timeout(5000);self.errors=[];self.g.on('pageerror',lambda e:self.errors.append(str(e)));self.g.goto((ROOT/'index.html').as_uri())
  def tearDown(self):self.g.close();self.assertEqual(self.errors,[])
  def field(self,id,v,event='input'):self.g.evaluate('([id,v,event])=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event(event,{bubbles:true}))}',[id,str(v),event])
- def nav(self,id):self.g.locator('#field-nav label[for='+id+']').click()
+ def nav(self,id):self.g.locator('aside [data-page='+id.removeprefix('page-')+']').click()
  def model(self,model):
   self.nav('page-models');self.field('eu-query',model);self.g.locator('#eu-search').evaluate('(e)=>e.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))')
  def charge(self,ref='410',model='OWN',tons=None):
