@@ -88,3 +88,13 @@ class AuditRegressions(unittest.TestCase):
  def test_dh4se_dh5se_liquid_chart_reaches_printed_675_psig(self):
   for model in ('DH4SE','DH5SE'):
    self.charge('32',model,'3');self.assertAlmostEqual(self.g.evaluate("()=>{const P=window.__chgcalc.r32pt();return window.__chgcalc.satIn(P.liq,675)}"),156,places=6,msg=model)
+ def test_fit_network_card_keeps_printed_led_causes_and_fixes(self):
+  # 3P761829-1B p.47: the Green 1 Steady Flash row prints two causes and an installation-type check
+  import pathlib
+  html=(pathlib.Path(__file__).resolve().parent.parent/'index.html').read_text(encoding='utf-8')
+  for want in ['Unit is installed as a legacy/traditional system','Check installation type (legacy/traditional or communicating)','Check for shorts in low voltage wiring','Depress learn button. Verify wiring connection.']:self.assertIn(want,html,want)
+ def test_coresense_and_leak_board_cards_do_not_add_advice_the_manual_omits(self):
+  import pathlib
+  html=(pathlib.Path(__file__).resolve().parent.parent/'index.html').read_text(encoding='utf-8')
+  for gone in ['before condemning the compressor','before condemning the module','Check each item in order','replace the sensor only','the connector issue can\'t be isolated','sits on the indoor coil drain pan']:self.assertNotIn(gone,html,gone)
+  for want in ['Check TXV bulb installation (size, location and contact)'.lower(),'relace both the sensor [printed this way in the manual','Check system pressures and lines for any leaks. Re-Check HVAC performance after addressing any issues.']:self.assertIn(want.lower(),html.lower(),want)
