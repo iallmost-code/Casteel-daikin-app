@@ -101,7 +101,9 @@ class AuditRegressions(unittest.TestCase):
  def test_heat_pump_cooling_check_says_undercharged_or_overcharged_with_action(self):
   # Daikin: if subcooling is low, add charge; if high, remove charge (3P761829-1B p.31, 3P679063-5L p.26, 3P731493-1, IOD-4047A p.11)
   for ref,model,tons,ls,lt,want in [('410','DZ6VSA','3.0',105,93,'UNDERCHARGED'),('410','DZ6VSA','3.0',105,88,'OVERCHARGED'),('32','DH4SE','3',105,93,'OVERCHARGED'),('32','DH4SE','3',105,100,'UNDERCHARGED')]:
-   self.charge(ref,model,tons);self.field('q-ls',ls);self.field('q-lt',lt);out=self.g.locator('#q-out').inner_text();self.assertIn(want,out,model);self.assertIn('What to do',out)
+   self.charge(ref,model,tons);self.field('q-ls',ls);self.field('q-lt',lt)
+   if model=='DH4SE':self.field('q-sp',140);self.field('q-st',55 if want=='OVERCHARGED' else 75)
+   out=self.g.locator('#q-out').inner_text();self.assertIn(want,out,model);self.assertIn('What to do',out)
  def test_fit_r32_gives_an_answer_before_test_or_full_is_picked(self):
   self.charge('32','DH6VS','3');self.field('q-ls',105);self.field('q-lt',100);out=self.g.locator('#q-out').inner_text()
   self.assertIn('UNDERCHARGED',out);self.assertIn('TEST',out);self.assertIn('FULL',out);self.assertNotIn('Select the manufacturer cooling procedure',out)
