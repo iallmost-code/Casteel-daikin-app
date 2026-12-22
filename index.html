@@ -6598,7 +6598,7 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
  }
  $('q-ref').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;REF=b.getAttribute('data-r');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});['q-sp','q-ss','q-st','q-lp','q-ls','q-lt'].forEach(function(id){$(id).value='';});fillUnits();});
  $('q-unit').addEventListener('change',fillTons);$('q-tons').addEventListener('change',function(){resetReadings();$('q-fit-procedure').value='';buildLine();check();});
- $('q-fit-procedure').addEventListener('change',function(){resetReadings();check();});
+ $('q-fit-procedure').addEventListener('change',check);
  ['q-od','q-sp','q-ss','q-st','q-lp','q-ls','q-lt','q-tsc','q-tsh','q-tol'].forEach(function(id){$(id).addEventListener('input',check);});
  $('q-operation').addEventListener('change',function(){resetReadings();$('q-fit-procedure').value='';check();});
  $('q-heating-location').addEventListener('change',check);

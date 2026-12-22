@@ -114,3 +114,8 @@ class AuditRegressions(unittest.TestCase):
  def test_fit_r32_test_and_full_that_disagree_ask_which_procedure(self):
   self.charge('32','DH6VS','3');self.field('q-ls',105);self.field('q-lt',93);out=self.g.locator('#q-out').inner_text()
   self.assertIn('pick the one you are running',out);self.assertIn('TEST',out);self.assertIn('FULL',out)
+ def test_picking_test_or_full_keeps_the_entered_readings(self):
+  self.charge('32','DH6VS','3');self.field('q-ls',105);self.field('q-lt',93);self.field('q-fit-procedure','test','change')
+  self.assertEqual(self.g.locator('#q-ls').input_value(),'105');self.assertEqual(self.g.locator('#q-lt').input_value(),'93')
+  self.assertIn('OVERCHARGED',self.g.locator('#q-out').inner_text())
+  self.field('q-fit-procedure','full','change');self.assertIn('UNDERCHARGED',self.g.locator('#q-out').inner_text())
