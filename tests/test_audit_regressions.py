@@ -107,8 +107,8 @@ class AuditRegressions(unittest.TestCase):
   self.assertIn('UNDERCHARGED',out);self.assertIn('TEST',out);self.assertIn('FULL',out);self.assertNotIn('Select the manufacturer cooling procedure',out)
  def test_heat_pump_heating_mode_points_to_cooling_check_and_switch_button_works(self):
   self.charge('32','DH6VS','3');self.field('q-operation','heat','change');out=self.g.locator('#q-out').inner_text()
-  self.assertIn('Switch to Cooling',out);self.assertIn('line set weigh-in',out.lower());self.assertNotIn('remove refrigerant',out)
-  self.g.locator('#q-out .calc-switch').click();self.assertEqual(self.g.locator('#q-operation').input_value(),'cool')
+  self.assertIn('pressure reference',out.lower());self.assertIn('line set weigh-in',out.lower());self.assertNotIn('remove refrigerant',out)
+  self.assertTrue(self.g.locator('#q-heat-reference').is_visible());self.field('q-operation','cool','change');self.assertTrue(self.g.locator('#q-heat-reference').is_hidden())
  def test_fit_r32_test_and_full_that_disagree_ask_which_procedure(self):
   self.charge('32','DH6VS','3');self.field('q-ls',105);self.field('q-lt',93);out=self.g.locator('#q-out').inner_text()
   self.assertIn('pick the one you are running',out);self.assertIn('TEST',out);self.assertIn('FULL',out)

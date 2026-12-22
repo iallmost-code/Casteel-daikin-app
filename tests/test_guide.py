@@ -167,7 +167,7 @@ class GuideTests(unittest.TestCase):
         page.locator('#q-ref button[data-r="32"]').click()
         page.select_option('#q-unit', 'DH7TC')
         page.fill('#q-od', '80')
-        self.assertIn('No charging data', page.locator('#q-out').inner_text())
+        self.assertIn('6 ± 1', page.locator('#q-out').inner_text()); self.assertIn('IOD-4056B', page.locator('#q-out').inner_text())
 
     def test_r32_manual_tables(self):
         page = self.page

@@ -6281,11 +6281,24 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
   '</div>'+
   '<div class="q-hint" id="q-hint"></div>'+
  '</fieldset>'+
- '<div id="q-heating-measurement" class="calc-note" hidden><label class="heating-confirm"><input id="q-heating-location" type="checkbox">I confirmed the true suction measurement location in this unit’s manual, and the unit is in steady heating operation, not defrost.</label><p>DH4SE / DH5SE: use the true suction access port and the suction line 4–6 inches from the compressor. The large hot vapor line is not a suction-temperature measurement in heating.</p></div>'+
+ '<fieldset id="q-heat-reference" hidden><legend>DH6VS heating pressure reference</legend>'+
+ '<div id="q-heat-pair" class="calc-note"></div>'+
+ '<label>Installed indoor unit<select id="q-heat-match"></select></label>'+
+ '<div class="calc-two"><label>Return air (chart row), &deg;F<select id="q-heat-return"></select></label><label>Outdoor air (chart column), &deg;F<select id="q-heat-outdoor"></select></label></div>'+
+ '<div class="calc-two"><label>Vapor service valve, psig (optional)<input id="q-heat-vapor" type="number" inputmode="decimal"></label><label>True compressor suction access port, psig (optional)<input id="q-heat-suction" type="number" inputmode="decimal"></label></div>'+
+ '<div id="q-heat-results" class="calc-out" aria-live="polite"></div></fieldset>'+
+ '<div id="q-heating-measurement" class="calc-note" hidden><label class="heating-confirm"><input id="q-heating-location" type="checkbox">I confirmed the true suction measurement location in this unit’s manual, and the unit is in steady heating operation, not defrost.</label><p>DH4SE / DH5SE / DH7TC: use the true suction access port and the suction line 4–6 inches from the compressor. The large hot vapor line is not a suction-temperature measurement in heating.</p></div>'+
  '<div class="calc-out" id="q-out" aria-live="polite"></div>'+
  '<details class="calc-more" id="q-line"><summary>Line set charge (weigh-in)</summary><div class="calc-two" id="q-line-in"></div><div class="calc-out" id="q-line-out" aria-live="polite"></div></details>'+
  '<details class="calc-more"><summary>How to take the readings (from the manuals)</summary><div class="calc-note" id="q-rules"></div></details>';
  var REF='410';
+ var dh6Heat={"2":{"pair":"DH6VSA2410A* + DFVE24BP1300A*","cfm":800,"rows":[[61,267,56,271,59,278,66,285,72,293,79,292,90,301,98,304,101,310,107,322,119,337,133,355,149],[65,282,56,287,60,294,66,301,72,310,79,309,90,318,98,321,102,328,108,340,119,356,133,375,150],[68,294,56,298,60,306,66,314,72,322,80,321,90,330,98,334,102,341,108,354,119,370,133,390,150],[70,301,56,306,60,314,66,322,73,331,80,330,91,339,99,343,102,350,108,363,120,380,134,400,151],[72,309,57,314,60,322,66,330,73,339,80,338,91,348,99,352,102,359,108,373,120,390,134,411,151],[75,321,57,326,60,334,66,343,73,352,80,352,91,361,99,366,103,373,108,388,120,405,134,427,151]]},"3":{"pair":"DH6VSA3610A* + DFVE36CP1300A*","cfm":1260,"rows":[[61,252,55,255,59,262,66,268,72,275,79,280,86,287,94,291,97,297,103,308,114,323,129,341,146],[65,266,56,270,59,276,66,283,72,291,79,296,87,304,94,307,98,314,103,326,115,341,129,361,147],[68,277,56,281,59,288,66,295,73,303,79,308,87,316,94,320,98,327,104,339,115,355,129,376,147],[70,285,56,289,60,296,66,303,73,311,80,316,87,325,94,329,98,335,104,348,115,365,129,386,147],[72,292,56,296,60,303,66,311,73,319,80,325,87,334,95,338,98,344,104,358,115,375,130,396,147],[75,304,56,308,60,316,66,324,73,332,80,338,87,347,95,351,98,358,104,372,115,390,130,412,147]]},"4":{"pair":"DH6VSA4810A* + DFVE48DP1300A*","cfm":1380,"rows":[[61,287,50,293,53,302,59,312,64,321,71,312,84,320,91,324,94,330,100,343,111,359,124,380,142],[65,303,51,309,54,319,59,329,65,339,71,329,84,338,92,342,95,348,100,362,111,379,125,401,142],[68,315,51,322,54,332,59,342,65,353,71,342,85,351,92,356,95,362,101,376,112,394,126,417,143],[70,323,51,330,54,341,59,352,65,362,71,352,85,361,92,365,95,372,101,386,112,405,126,428,143],[72,332,51,339,54,350,60,361,65,371,72,361,85,370,92,375,96,382,101,396,112,415,126,439,144],[75,345,51,352,54,364,60,375,66,386,72,375,85,385,93,389,96,397,102,412,113,432,127,457,144]]},"5":{"pair":"DH6VSA6010A* + DFVE60DP1300A*","cfm":1640,"rows":[[61,280,50,286,53,296,59,306,64,316,71,312,84,321,91,325,95,332,101,345,112,363,126,385,144],[65,295,50,301,53,311,59,322,65,332,71,328,84,338,92,342,95,349,101,364,112,382,127,405,145],[68,306,50,312,53,323,59,334,65,345,71,341,85,351,92,355,96,363,101,378,113,397,127,421,145],[70,313,50,320,54,331,59,342,65,354,71,349,85,360,92,364,96,372,102,387,113,407,127,432,145],[72,321,51,328,54,339,59,351,65,363,71,358,85,368,93,373,96,381,102,397,113,417,128,442,146],[75,333,51,340,54,352,59,364,65,376,72,371,85,382,93,387,96,395,102,411,114,432,128,458,146]]},"1.5":{"pair":"DH6VSA1810A* + DFVE24BP1300A*","cfm":610,"rows":[[61,297,58,302,62,310,69,319,75,329,83,292,96,300,104,303,108,309,114,321,126,334,141,350,159],[65,314,58,319,62,328,69,337,76,347,83,308,96,316,105,320,108,327,115,339,127,353,141,370,159],[68,327,58,332,62,341,69,351,76,361,83,321,96,329,105,333,109,340,115,352,127,367,141,385,159],[70,336,58,341,62,350,69,360,76,371,83,329,96,338,105,342,109,349,115,362,127,377,142,395,159],[72,344,58,350,62,359,69,370,76,381,83,338,96,347,105,351,109,358,115,372,127,387,142,406,159],[75,358,58,364,62,373,69,384,76,396,83,351,96,361,105,365,109,372,115,386,127,403,142,422,160]]},"2.5":{"pair":"DH6VSA3010A* + DFVE36CP1300A*","cfm":1010,"rows":[[61,257,56,261,60,267,66,274,73,281,80,280,85,288,93,291,96,296,101,307,112,321,126,338,143],[65,272,56,276,60,282,66,289,73,297,80,296,86,304,93,308,96,313,102,325,113,339,126,357,143],[68,283,56,287,60,294,67,301,74,309,81,309,86,317,93,320,96,326,102,338,113,353,127,372,144],[70,291,56,295,60,302,67,309,74,317,81,317,86,325,93,329,97,335,102,348,113,363,127,382,144],[72,299,56,303,60,310,67,318,74,326,81,326,86,334,94,338,97,344,102,357,113,373,127,392,145],[75,311,56,315,60,323,67,331,74,339,81,339,86,348,94,352,97,358,103,371,114,388,128,408,145]]},"3.5":{"pair":"DH6VSA4210A* + DFVE48DP1300A*","cfm":1320,"rows":[[61,288,50,294,53,304,58,313,64,322,70,296,85,303,93,307,96,312,101,323,112,338,126,356,143],[65,304,50,310,53,321,59,331,64,340,71,313,86,320,93,324,96,330,102,342,113,357,127,376,144],[68,317,50,323,54,334,59,344,65,354,71,326,86,334,93,337,97,343,102,356,113,371,127,392,144],[70,325,51,332,54,343,59,354,65,364,71,335,86,343,93,346,97,353,102,365,113,381,127,402,145],[72,334,51,341,54,352,59,363,65,374,71,344,86,352,94,356,97,362,103,375,114,392,128,413,145],[75,347,51,355,54,366,59,378,65,389,71,357,87,366,94,370,97,377,103,390,114,407,128,430,146]]}};
+ var dh6Outside=[17,20,25,30,35,40,45,47,50,55,60,65];
+ var tcDocs={DH7TC:{id:'IOD-4056B',url:'https://dwt-front-prod.daikincomfort.com/docs/default-source/dh7tc/im-iod-4056b.pdf#page=10'},DC7TC:{id:'IOD-4061C',url:'https://manuals.plus/m/49c39a9fdab44ee030b9868af8d7878872092c0fa34f2d405f31e87a082e135f_optim.pdf#page=9'}};
+ var tcPT={
+  DH7TC:{src:'IOD-4056B p. 9',suc:[[40,-7],[42,-6],[44,-4],[48,-1],[50,1],[52,2],[54,4],[56,5],[58,6],[60,8],[62,9],[64,10],[66,12],[68,13],[70,14],[72,15],[74,17],[76,18],[78,19],[80,20],[85,23],[90,25],[95,28],[100,30],[105,33],[110,35],[115,37],[120,40],[125,42],[130,44],[135,46],[140,48],[145,50],[150,52],[155,53],[160,55],[165,57],[170,59]],liq:[[200,68],[210,71],[220,74],[230,77],[240,80],[250,82],[260,85],[270,87],[280,90],[290,92],[300,94],[310,97],[320,99],[330,101],[340,103],[350,105],[360,107],[370,109],[380,111],[390,113],[400,115],[410,117],[420,118],[430,120],[440,122],[450,124],[460,125],[470,127],[480,128],[490,130],[500,132],[525,135],[550,139],[575,143],[600,146],[625,150],[650,153],[675,156]]},
+  DC7TC:{src:'IOD-4061C p. 9',suc:[[50,1],[52,2],[54,4],[56,5],[58,6],[60,8],[62,9],[64,10],[66,12],[68,13],[70,14],[72,15],[74,17],[76,18],[78,19],[80,20],[85,23],[90,25],[95,28],[100,30],[110,35],[120,40],[130,44],[140,48],[150,52],[160,55],[170,59]],liq:[[200,68],[210,71],[220,74],[225,76],[235,78],[245,81],[255,83],[265,86],[275,88],[285,90],[295,93],[305,95],[325,99],[355,106],[375,110],[405,116],[415,117],[425,119],[435,121],[445,123],[475,128],[500,132],[525,136],[550,140],[575,143],[600,147],[625,150]]}
+ };
  var famsFit=['DC9VS','DC6VSA','DC6VSS','DH6VS','DH7VS','DH9VS'],famsSE=['DC5SE','DC4SE','DC4SQ','DH5SE','DH4SE'];
  var FIT={'DC9VS':{'2':[14,8,14],'3':[8,8,8],'4':[9,10,9],'5':11},
   'DH7VS':{'2':[14,8,14],'3':[9,8,8,'SS says 9, the install manual says 8. Daikin’s own documents disagree here.'],'3.5':[9,10,9],'4':[9,10,9],'5':11},
@@ -6297,6 +6310,7 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
  function r32rows(f){if(f==='DC6VSA'||f==='DC6VSS')return D.r32.fit.filter(function(r){return r.model.indexOf(f)>-1;});var src=famsFit.indexOf(f)>-1?D.r32.fit:D.r32.se;return src.filter(function(r){return fam(r.model)===f;});}
  /* R-32 pressure-temperature table for the unit's own manual */
  function r32pt(){var u=$('q-unit').value,t=parseFloat($('q-tons').value),P=D.r32.pt;
+  if(tcPT[u])return tcPT[u];
   if(u==='DH9VS'&&t===4)return null;
   if(u==='DH9VS'||((u==='DC9VS'||u==='DH7VS')&&t>=5))return P.fit5;
   if(famsFit.indexOf(u)>-1)return P.fit;
@@ -6313,6 +6327,7 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
  function resetReadings(){
   ['q-sp','q-ss','q-st','q-lp','q-ls','q-lt','q-tsc','q-tsh'].forEach(function(id){$(id).value='';$(id).placeholder='';});
   $('q-tol').value='1';$('q-heating-location').checked=false;
+  ['q-heat-match','q-heat-return','q-heat-outdoor','q-heat-vapor','q-heat-suction'].forEach(function(id){$(id).value='';});
  }
  function fillTons(){
   resetReadings();$('q-fit-procedure').value='';
@@ -6323,6 +6338,7 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
    list=sizes.sort(function(a,b){return Number(a)-Number(b);}).map(function(size){return {v:size,t:size+' ton'};});
   }
   else if(famsFit.indexOf(u)>-1||famsSE.indexOf(u)>-1){var ts=[];r32rows(u).forEach(function(r){if(ts.indexOf(r.tons)<0)ts.push(r.tons);});ts.sort(function(a,b){return a-b;});list=ts.map(function(t){return {v:t,t:t+' ton'};});}
+  else if(REF==='32'&&tcDocs[u])list=['2','3','4','5'].map(function(t){return {v:t,t:t+' ton'};});
   opts($('q-tons'),list);$('q-tons-l').hidden=!list.length;
   if(list.some(function(o){return o.v===old;}))$('q-tons').value=old;
   buildLine();rules();check();
@@ -6349,14 +6365,41 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
  function liquidSat(){var v=num($('q-ls').value);if(v!==null)return v;if(REF==='410')return ptSat(num($('q-lp').value));var P=r32pt();return P?satIn(P.liq,num($('q-lp').value)):null;}
  function suctionSat(){var v=num($('q-ss').value);if(v!==null)return v;if(REF==='32'){var P=r32pt();return (P&&P.suc)?satIn(P.suc,num($('q-sp').value)):null;}return null;}
  function band(v,lo,hi){return v<lo-1e-9?'LOW':(v>hi+1e-9?'HIGH':'in range');}
-  function heatingCheck(out,u,sh){
+ function heatingReference(){
+  var d=REF==='32'&&$('q-unit').value==='DH6VS'&&$('q-operation').value==='heat'?dh6Heat[$('q-tons').value]:null;
+  $('q-heat-reference').hidden=!d;if(!d)return;
+  var match=d.pair.split(' + ')[1],sel=$('q-heat-match');
+  if(sel.dataset.pair!==d.pair){
+   sel.dataset.pair=d.pair;opts(sel,[{v:'',t:'Choose the installed indoor model…'},{v:match,t:match},{v:'other',t:'Other indoor equipment'}]);
+   $('q-heat-return').value='';$('q-heat-outdoor').value='';
+  }
+  if(!$('q-heat-return').options.length){opts($('q-heat-return'),[{v:'',t:'Select printed return temperature'}].concat([61,65,68,70,72,75].map(function(v){return {v:v,t:v+' °F'};})));opts($('q-heat-outdoor'),[{v:'',t:'Select printed outdoor temperature'}].concat(dh6Outside.map(function(v){return {v:v,t:v+' °F'};})));}
+  $('q-heat-pair').innerHTML='<b>'+esc(d.pair)+'</b> · '+d.cfm+' CFM. Daikin reference: heat for 30 minutes, 100% compressor speed, no frost on outdoor coil. <a href="https://dwt-front-prod.daikincomfort.com/docs/default-source/daikin-fit-heat-pump---dh6vs/ss-dh6vs-r32.pdf#page=32" target="_blank" rel="noopener">SS-DH6VS-R32, July 2025, pp. 32–33.</a>';
+  var out=$('q-heat-results'),r=num($('q-heat-return').value),o=num($('q-heat-outdoor').value),row=d.rows.find(function(x){return x[0]===r;}),i=dh6Outside.indexOf(o);
+  if(sel.value!==match){show(out,'info',sel.value==='other'?'No pressure reference for this combination':'Choose the matching indoor model',['Only the designated combination printed above has these pressure references.']);return;}
+  if(!row||i<0){show(out,'info','Choose the printed return and outdoor temperatures',['Use the exact chart conditions; no interpolation or extrapolation.']);return;}
+  var v=row[1+2*i],sp=row[2+2*i],mV=num($('q-heat-vapor').value),mS=num($('q-heat-suction').value),l=['Chart conditions: '+r+' °F return / '+o+' °F outdoor / '+d.cfm+' CFM.'];
+  function item(name,target,tol,actual){
+   var line=name+': <b>'+target+' ± '+tol+' psig ('+(target-tol)+'–'+(target+tol)+')</b>';
+   if(actual!==null){var b=band(actual,target-tol,target+tol);line+=' — measured '+f1(actual)+' psig; '+(b==='in range'?'within reference':b==='LOW'?'below reference':'above reference');}
+   l.push(line);
+  }
+  item('Vapor valve',v,20,mV);item('True suction access port',sp,5,mS);
+  l.push('Reference comparison only. If readings differ, check actual speed, coil frost, airflow, pairing and measurement ports before judging charge; this chart alone does not specify an add/remove action.');
+  show(out,'info','Heating pressure reference',l);
+ }
+ function heatingCheck(out,u,sh){
   var method='Heating charge cannot be judged with the cooling subcooling target. Use this unit’s heating procedure and applicable nameplate / line-set charge data; no add/remove-charge verdict is made here.';
   if(u!=='OWN'&&!/^(DH|DZ)/.test(u)){show(out,'warn','AC-only outdoor unit selected',['This outdoor model does not provide heat-pump heating. Indoor electric strip heat does not change its outdoor charging procedure. Select the correct equipment and operating mode.']);return;}
-  if(REF!=='32'||(u!=='DH4SE'&&u!=='DH5SE')){
+  if(REF==='32'&&u==='DH6VS'){
+   show(out,'info','Heating: use the pressure reference above',['Select the exact listed indoor matchup and chart temperatures for expected vapor and true suction pressures. Cooling charge targets do not apply to heating. The line set weigh-in remains available below.']);return;
+  }
+  if(REF!=='32'||['DH4SE','DH5SE','DH7TC'].indexOf(u)<0){
    var swBtn='<button type="button" class="calc-switch" onclick="var s=document.getElementById(\'q-operation\');s.value=\'cool\';s.dispatchEvent(new Event(\'change\',{bubbles:true}))">Switch to Cooling and get the charge answer</button>';
    show(out,'info','Heating: Daikin prints no heating charge target for '+u+' &mdash; check the charge in Cooling',['<strong>To find out if this heat pump is over or undercharged:</strong> switch Operating mode to <strong>Cooling</strong>. The subcooling targets in this guide are Daikin&rsquo;s cooling-mode charge targets, and Cooling gives you a clear UNDERCHARGED / OVERCHARGED / OK answer.',swBtn,'In heating, charge by weight: use the <strong>line set weigh-in</strong> below (factory charge plus the line set adjustment), then make the final charge adjustment in the cooling cycle. Heating-mode readings are not used for an add/remove decision.']);return;}
   var tn=parseFloat($('q-tons').value),doc,url,refs;
   if(u==='DH4SE'){doc='IOD-4047A';url='https://daikincomfort.com/docs/default-source/dh4se/im-iod-4047a.pdf#page=11';refs=[{v:8,l:'IOD-4047A p.11 lists heating superheat'}];}
+  else if(u==='DH7TC'){doc='IOD-4056B';url=tcDocs.DH7TC.url;refs=[{v:5,l:'IOD-4056B p.11 heating superheat (high stage)'}];}
   else{doc='IOD-4064A';url='https://daikincomfort.com/docs/default-source/dh5se/im-iod-4064a.pdf#page=11';
    refs=tn>=5?[{v:5,l:'IOD-4064A p.11 lists heating superheat for the two-stage 5-ton (high stage)'}]:[{v:8,l:'IOD-4064A p.11 table lists heating superheat'},{v:5,l:'The running text on the same page says'}];}
   var lines=['<strong>'+u+' heating method:</strong> charge <strong>by weight</strong>, including adjustments for line size, line length and other system components. Make final charge adjustments in the cooling cycle.'];
@@ -6373,8 +6416,12 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
  }
  function syncOperation(){
   var heat=$('q-operation').value==='heat';
+  var dh6Heating=heat&&REF==='32'&&$('q-unit').value==='DH6VS';
+  root.querySelector('.q-grid').style.display=dh6Heating?'none':'';
+  root.querySelector('.q-od').style.display=dh6Heating?'none':'';
+  $('q-hint').hidden=dh6Heating;
   $('q-fit-procedure-l').hidden=!(REF==='32'&&famsFit.indexOf($('q-unit').value)>-1&&$('q-operation').value==='cool');
-  $('q-heating-measurement').hidden=!heat||REF!=='32'||['DH4SE','DH5SE'].indexOf($('q-unit').value)<0;
+  $('q-heating-measurement').hidden=!heat||REF!=='32'||['DH4SE','DH5SE','DH7TC'].indexOf($('q-unit').value)<0;
   ['q-lp','q-ls','q-lt'].forEach(function(id){$(id).disabled=heat;});
   root.querySelector('.q-grid .q-r').textContent=heat?'True suction':'Suction';
   $('q-sp').setAttribute('aria-label',heat?'True suction pressure at compressor access port, psig':'Suction pressure, psig');
@@ -6384,7 +6431,7 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
  }
 
  function check(){
-  hint();syncOperation();
+  hint();syncOperation();heatingReference();
   var out=$('q-out'),u=$('q-unit').value,t=$('q-tons').value,od=num($('q-od').value);
   var ls=liquidSat(),lt=num($('q-lt').value),ss=suctionSat(),st=num($('q-st').value);
   var sc=(ls!==null&&lt!==null)?ls-lt:null,sh=(ss!==null&&st!==null)?st-ss:null;
@@ -6392,7 +6439,6 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
   if(!$('q-operation').value){show(out,'info','Select operating mode',['Choose Heating or Cooling before comparing readings with a charging target.']);return;}
   if($('q-operation').value==='heat'){heatingCheck(out,u,sh);return;}
   if(!any){clear(out);return;}
-  if(REF==='32'&&(u==='DC7TC'||u==='DH7TC')){show(out,'warn','No charging data in this guide for the '+u,['No installation or service manual was found for the DC7TC / DH7TC. Use the manual that ships with the unit. (The DH7TC spec sheet&rsquo;s &ldquo;Design Subcooling 5-7 &deg;F&rdquo; is a rating condition, not a field charging target.)']);return;}
   var lines=[];
   lines.push('Subcooling: <b>'+(sc===null?'&mdash;':f1(sc)+' &deg;F')+'</b>'+(sc===null?' (needs liquid saturation and liquid line temp)':' (liquid saturation '+f1(ls)+' minus liquid line '+f1(lt)+')'));
   lines.push('Superheat: <b>'+(sh===null?'&mdash;':f1(sh)+' &deg;F')+'</b>'+(sh===null?' (needs suction saturation and suction line temp)':' (suction line '+f1(st)+' minus suction saturation '+f1(ss)+')'));
@@ -6432,15 +6478,20 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
    if(od<65||od>105){show(out,'warn','Outdoor '+f1(od)+' &deg;F: weigh in the charge',lines.concat(['The charge verification test only works at 65 to 105 &deg;F outdoor.']));return;}
    var g=FIT[u][t]||FIT[u]['*'];if(!g){show(out,'warn','No target printed for '+u+' '+t+' ton',lines.concat(u==='DH9VS'&&t==='4'?['The spec sheet (SS-DH9VS-R32 p.3) prints 11 ± 1 °F at the service valve for the DH9VSA4810A, but installation manual 3P679063-5L does not list a 4-ton model. No verdict is given. Use the exact unit manual and the nameplate.']:[]));return;}
    if(t==='2'&&od<80&&(u==='DC6VSA'||u==='DC6VSS'||u==='DH6VS')){g=g.slice();g[1]=10;g[3]='Outdoor is below 80 &deg;F: the install manual sets the 2-ton CHARGE VERIFICATION TEST target to 10 &plusmn; 1 &deg;F (3P761829-1B p. 31).';}
-   if(sc===null){show(out,'info','Enter the liquid saturation and liquid line temp',lines);return;}
    var procedure=$('q-fit-procedure').value;
+   if(sc===null){
+    var targets=typeof g==='number'?['TEST: '+g+' &plusmn; 1 &deg;F']:['TEST: '+g[1]+' &plusmn; 1 &deg;F','FULL: '+g[2]+' &plusmn; 1 &deg;F'];
+    show(out,'info','Cooling subcooling targets',targets.concat(lines,['Use the table for the procedure actually running; enter liquid pressure or saturation and line temperature to compare.']));return;
+   }
+   var assumedProcedure=!procedure;
    if(!procedure){
-    if(typeof g==='number'){procedure='test';lines.push('Only the charge verification test target is printed for this model, so it is used here.');}
+    if(typeof g==='number'){procedure='test';lines.push('Only the charge verification test target is printed for this model. This comparison assumes that test is running and stable.');}
     else{
      var bT=band(sc,g[1]-1,g[1]+1),bF=band(sc,g[2]-1,g[2]+1);
      var lT='Charge verification test (TEST): <b>'+g[1]+' &plusmn; 1 &deg;F</b> &rarr; '+bT,lF='Full-capacity charging table (FULL): <b>'+g[2]+' &plusmn; 1 &deg;F</b> &rarr; '+bF;
-     if(bT===bF){lines.push(lT);lines.push(lF);lines.push('TEST and FULL give the same answer for your reading. Pick the procedure you are running above to lock it in.');return verdictOut(out,[bT],lines,'Not more than 8 oz may be added to reach the target. Add 1 oz at a time and wait 10 minutes.');}
-     show(out,'info','TEST and FULL give different answers &mdash; pick the one you are running',lines.concat([lT,lF,'TEST and FULL use separate targets. Select the procedure you are performing above and follow its setup in the exact unit manual.']));return;
+     if(bT===bF){lines.push(lT);lines.push(lF);lines.push('Both comparisons agree. This result applies only if the system was actually running either printed procedure at stable conditions. If you change the equipment test, retake the readings.');return verdictOut(out,[bT],lines,'Not more than 8 oz may be added to reach the target. Add 1 oz at a time and wait 10 minutes.','If TEST or FULL is actually running: ');}
+     function action(b){return b==='LOW'?' (below target; add only under the applicable stabilized procedure)':b==='HIGH'?' (above target; recover only under the applicable stabilized procedure)':' (within this procedure’s target)';}
+     show(out,'info','TEST and FULL give different answers &mdash; pick the one you are running',lines.concat([lT+action(bT),lF+action(bF),'Selecting the matching procedure keeps your readings. If changing the equipment test, take fresh readings.']));return;
     }
    }
    if(typeof g==='number'&&procedure!=='test'){show(out,'warn','No full-capacity target connected for this model',lines.concat(['Use the exact manufacturer procedure. Do not transfer the charge verification test target to full-capacity charging.']));return;}
@@ -6451,8 +6502,27 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
     lines.push('Source: installation manual 3P761829-1B p.31. Spec-sheet reference: '+g[0]+' ± 1 °F; it is not an additional governing target for this procedure.');
    }else lines.push('Source: installation manual 3P679063-5L, charge verification test.');
    if(u==='DC6VSA'&&t==='3')lines.push('DC6VSA 3-ton is 13 &plusmn; 1 &deg;F (FULL and spec sheet). The DC6VSS 3-ton is 15. Check the model prefix on the nameplate.');
+   lines.push('Use readings from the selected procedure while stable. If the equipment test changes, retake the readings.');
    lines.push('Superheat: the EEV controls superheat itself; no field target.');
-   return verdictOut(out,st2,lines,'Do not add more than 8 oz to reach the target.');
+   return verdictOut(out,st2,lines,'Do not add more than 8 oz to reach the target.',assumedProcedure?'If TEST is actually running: ':'');
+  }
+  if(tcDocs[u]){
+   var td=tcDocs[u],tcsc=u==='DH7TC'||t==='5'?6:7,tcsh=u==='DH7TC'?16:11;
+   var tcLines=lines.concat(['<b>Low-stage cooling:</b> '+tcsc+' ± 1 °F subcooling; '+tcsh+' ± 1 °F superheat at the compressor (adjustable TXV reference). Run low stage and stabilize before using the result.','<a href="'+td.url+'" target="_blank" rel="noopener">'+td.id+' '+(u==='DH7TC'?'pp. 10–11':'pp. 8–9 (manufacturer PDF copy; confirm revision)')+'</a>. Nonadjustable TXV: judge charge by subcooling only.']);
+   if(od<60){show(out,'warn','Outdoor temperature below the 60 °F charging limit',tcLines);return;}
+   if(sc===null){show(out,'info','Cooling targets',tcLines);return;}
+   if(sh!==null)tcLines.push('Measured superheat: '+f1(sh)+' °F — '+band(sh,tcsh-1,tcsh+1)+' vs adjustable TXV reference.');
+   var tcBand=band(sc,tcsc-1,tcsc+1);
+   tcLines.push('Measured subcooling: '+f1(sc)+' °F — '+tcBand+' vs '+tcsc+' ± 1 °F.');
+   if(tcBand==='in range')return verdictOut(out,[tcBand],tcLines);
+   var shBand=sh===null?null:band(sh,tcsh-1,tcsh+1);
+   tcLines.push('Nonadjustable TXV: '+(tcBand==='LOW'?'add charge to the subcooling target.':'recover charge to the subcooling target.'));
+   if(shBand===null)tcLines.push('Adjustable TXV: enter compressor superheat to distinguish a charge problem from a TXV adjustment.');
+   else if(tcBand==='HIGH'&&shBand==='HIGH'&&u==='DC7TC')tcLines.push('Adjustable TXV: the available IOD-4061C copy omits the condition in step 3(c); check the exact unit manual before applying that procedure.');
+   else if(shBand===tcBand||tcBand==='HIGH'&&shBand==='LOW')tcLines.push('Adjustable TXV: manufacturer instructions call for correcting superheat to '+tcsh+' ± 1 °F first, then rechecking subcooling'+(tcBand==='HIGH'&&shBand==='LOW'?' and recovering excess if still above target.':'.'));
+   else if(tcBand==='LOW'&&shBand==='HIGH')tcLines.push('Adjustable TXV: low subcooling with high superheat calls for adding charge to '+tcsc+' ± 1 °F, then rechecking superheat.');
+   else tcLines.push('Adjustable TXV: subcooling is '+tcBand.toLowerCase()+'; the manual does not specify this exact superheat combination. Verify operating conditions before adjustment.');
+   show(out,tcBand==='LOW'?'low':'high','Subcooling '+(tcBand==='LOW'?'below':'above')+' target — see TXV-specific action',tcLines);return;
   }
   if(famsSE.indexOf(u)>-1){
    if(od<60){show(out,'warn','Outdoor '+f1(od)+' &deg;F is below 60 &deg;F',lines.concat(['The manual says outdoor temperature must be 60 &deg;F or higher to charge by subcooling. Two-stage units: charge at LOW stage.']));return;}
@@ -6478,13 +6548,14 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
    return verdictOut(out,res2,lines);
   }
  }
- function verdictOut(out,res,lines,addNote){
+ function verdictOut(out,res,lines,addNote,condition){
+  condition=condition||'';
   var chk='Before adjusting, confirm indoor airflow and static pressure are in tolerance (Daikin requires this before charging), and let the readings settle between each adjustment.';
   if(!res.length)show(out,'info','No subcooling comparison available',lines);
-  else if(res.every(function(s){return s==='in range';}))show(out,'ok','Subcooling within target &mdash; charge is OK for this check',lines.concat(['Daikin&rsquo;s charge check is subcooling at the target above. Nothing to add or remove.']));
+  else if(res.every(function(s){return s==='in range';}))show(out,'ok',condition+'Subcooling within target &mdash; charge is OK for this check',lines.concat(['Daikin&rsquo;s charge check is subcooling at the target above. Nothing to add or remove.']));
   else if(res.some(function(s){return s==='in range';}))show(out,'info','Charge matches some printed targets but not others',lines);
-  else if(res.every(function(s){return s==='LOW';}))show(out,'low','Subcooling below target &mdash; UNDERCHARGED: add refrigerant',lines.concat(['<strong>What to do:</strong> Daikin: if subcooling is low, add charge to bring subcooling up to target.'].concat(addNote?[addNote]:[],[chk])));
-  else if(res.every(function(s){return s==='HIGH';}))show(out,'high','Subcooling above target &mdash; OVERCHARGED: remove refrigerant',lines.concat(['<strong>What to do:</strong> Daikin: if subcooling is high, remove charge to bring subcooling down to target.',chk]));
+  else if(res.every(function(s){return s==='LOW';}))show(out,'low',condition+'Subcooling below target &mdash; UNDERCHARGED: add refrigerant',lines.concat(['<strong>What to do:</strong> Daikin: if subcooling is low, add charge to bring subcooling up to target.'].concat(addNote?[addNote]:[],[chk])));
+  else if(res.every(function(s){return s==='HIGH';}))show(out,'high',condition+'Subcooling above target &mdash; OVERCHARGED: remove refrigerant',lines.concat(['<strong>What to do:</strong> Daikin: if subcooling is high, remove charge to bring subcooling down to target.',chk]));
   else show(out,'info','Readings fall between the printed targets',lines);
  }
  /* ---------- line set weigh-in ---------- */
@@ -6499,6 +6570,12 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
    opts($('q-ind'),ind.map(function(i){return {v:i,t:i};}));
    var fillPipe=function(){var tb=curTab();opts($('q-pipe'),tb?tb.cols.map(function(c,i){return {v:i,t:c.liq+' liquid x '+c.suc+' suction'};}):[]);line();};
    $('q-ind').addEventListener('change',fillPipe);$('q-pipe').addEventListener('change',line);$('q-len').addEventListener('input',line);$('q-factory').addEventListener('input',line);fillPipe();
+  }else if(REF==='32'&&tcDocs[u]){
+   var td=tcDocs[u];
+   box.innerHTML='<label>Approved tubing (liquid × suction)<select id="q-pipe"></select></label>'+measured+'<div class="calc-note">Factory charge covers the designated indoor coil and first 15 ft. Use approved tubing and verify the exact combination. <a href="'+td.url+'" target="_blank" rel="noopener">'+td.id+'</a>.</div>';
+   var rates=u==='DH7TC'?[{v:'0.53',t:'3/8 × 5/8 (0.53 oz/ft)'},{v:'0.55',t:'3/8 × 3/4 (0.55 oz/ft)'},{v:'0.58',t:'3/8 × 7/8 (0.58 oz/ft)'},{v:'0.64',t:'3/8 × 1-1/8 (0.64 oz/ft)'},{v:'0.23',t:'1/4 × 5/8 (0.23 oz/ft)'}]:[{v:'0.6',t:'3/8 liquid (0.6 oz/ft)'}];
+   opts($('q-pipe'),[{v:'',t:'Select approved tubing'}].concat(rates));
+   $('q-pipe').addEventListener('change',line);$('q-len').addEventListener('input',line);$('q-factory').addEventListener('input',line);line();
   }else if(REF==='32'&&famsSE.indexOf(u)>-1){
    box.innerHTML='<label>Liquid x suction line size<select id="q-pipe"></select></label><label>Line length, feet<input id="q-len" type="number" inputmode="decimal"></label>';
    opts($('q-pipe'),D.r32.rates.map(function(r,i){return {v:i,t:r.liq+' liquid x '+r.suc+' suction ('+r.oz+' oz/ft)'};}));
@@ -6521,6 +6598,15 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
   var out=$('q-line-out'),u=$('q-unit').value,L=num($('q-len').value),ci=num($('q-pipe')&&$('q-pipe').value);
   if(L===null||ci===null){clear(out);return;}
   if(L<=0){show(out,'warn','Enter a positive line length',['Line length must be greater than zero.']);return;}
+  if(REF==='32'&&tcDocs[u]){
+   if(L>79){show(out,'warn','Use the TP-110 long line guide',['Standard sizing applies to runs up to 79 ft; confirm elevation restrictions.']);return;}
+   var rate=num($('q-pipe').value);if(rate===null){clear(out);return;}
+   var extra=Math.max(0,L-15)*rate,base=num($('q-factory').value),l=['Additional: <b>'+f1(extra)+' oz</b> ('+f1(Math.max(0,L-15))+' ft beyond 15 ft × '+rate+' oz/ft).'];
+   if(base!==null&&base>0)l.push('Nameplate-based total: <b>'+f1(base+extra)+' oz</b>.');
+   else l.push('Enter the nameplate factory charge in ounces to calculate total.');
+   l.push(tcDocs[u].id+' p. 8. Only use for a verified approved tubing size and designated coil; check final charge using the manufacturer procedure.');
+   show(out,'ok','Initial line-set charge',l);return;
+  }
   if(REF==='32'&&famsSE.indexOf(u)>-1&&L>79){
    show(out,'warn','Use the TP-110 long line guide',['The standard installation manual refers runs longer than 79 ft or elevation differences over 50 ft to Daikin’s TP-110 R-32 Long Line Set Application Guidelines.']);return;
   }
@@ -6565,6 +6651,7 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
  function rules(){
   var r=$('q-rules'),u=$('q-unit').value;
   if($('q-operation').value==='heat'){r.innerHTML='<strong>Heating:</strong> Cooling charge targets and liquid-side calculations are disabled. For DH4SE R-32, IOD-4047A p.11 specifies charge by weight with line-size, length and component adjustments; make final adjustments in cooling. The 8 ± 1 °F heating-superheat reference uses the true suction access port and suction-line temperature 4–6 inches from the compressor. DH5SE R-32 (IOD-4064A p.11): same method; the table prints 8 ± 1 °F heating superheat, the text on the same page says 5 ± 1 °F, and the two-stage 5-ton is 5 ± 1 °F at high stage. Other platforms require their exact heating instructions; do not transfer this target. The line-set tables remain available below.';return;}
+  if(REF==='32'&&tcDocs[u]){r.innerHTML='<b>'+u+':</b> Low stage cooling, outdoor ≥ 60 °F, stable readings. Adjustable TXV reference is separate from nonadjustable TXV subcooling-only charging. <a href="'+tcDocs[u].url+'" target="_blank" rel="noopener">'+tcDocs[u].id+'</a>.';return;}
   if(REF==='410'&&u==='OWN'){
    r.textContent='Use the exact outdoor unit manual for the charging procedure, operating limits and measurement locations. Enter the manual’s cooling subcooling target for this TXV system. Superheat is shown as a reference.';
    return;
@@ -6574,10 +6661,12 @@ html body main#field-content.shell .calc-mode button.on{background:linear-gradie
  }
  $('q-ref').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;REF=b.getAttribute('data-r');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});['q-sp','q-ss','q-st','q-lp','q-ls','q-lt'].forEach(function(id){$(id).value='';});fillUnits();});
  $('q-unit').addEventListener('change',fillTons);$('q-tons').addEventListener('change',function(){resetReadings();$('q-fit-procedure').value='';buildLine();check();});
- $('q-fit-procedure').addEventListener('change',function(){resetReadings();check();});
+ $('q-fit-procedure').addEventListener('change',check);
  ['q-od','q-sp','q-ss','q-st','q-lp','q-ls','q-lt','q-tsc','q-tsh','q-tol'].forEach(function(id){$(id).addEventListener('input',check);});
  $('q-operation').addEventListener('change',function(){resetReadings();$('q-fit-procedure').value='';check();});
  $('q-heating-location').addEventListener('change',check);
+ ['q-heat-match','q-heat-return','q-heat-outdoor'].forEach(function(id){$(id).addEventListener('change',heatingReference);});
+ ['q-heat-vapor','q-heat-suction'].forEach(function(id){$(id).addEventListener('input',heatingReference);});
  window.__chgcalc={ptSat:ptSat,satIn:satIn,r32pt:r32pt,r32Tab:r32Tab};
  fillUnits();
 })();
@@ -6802,8 +6891,10 @@ function openReference(card){if(!card)return;const sec=card.closest('.section-bl
 function manuals(r){if(r.conflict)return [];const result=[];const seen=new Set();document.querySelectorAll('#sec-source-documents a[href]').forEach(a=>{if(!a.href.startsWith('http')||!a.href.toLowerCase().includes(r.family.toLowerCase())||seen.has(a.href))return;seen.add(a.href);result.push({url:a.href,label:a.href.toLowerCase().includes('ss-')?'Specifications · '+r.family:'Manufacturer reference · '+r.family})});
 const general='https://daikincomfort.com/docs/default-source/daikin-fit-heat-pump---dh6vs/im-3p761829-1b_em23a024a_24071.pdf',large='https://daikincomfort.com/docs/default-source/fit-aurora-heat-pump-dh9vs/im-io-01_en_3p679063-5l_web.pdf';
 if(r.r32&&['DC9VS','DH7VS','DH6VS','DC6VS','DH9VS'].includes(r.family)){const url=r.family==='DH9VS'||(['DC9VS','DH7VS'].includes(r.family)&&Number(r.tons)===5)?large:general;if(!seen.has(url)){result.push({url,label:'Shared installation reference · confirm exact model coverage'});seen.add(url)}}
+if(tcCharge(r)){const url=r.family==='DH7TC'?'https://dwt-front-prod.daikincomfort.com/docs/default-source/dh7tc/im-iod-4056b.pdf#page=10':'https://manuals.plus/m/49c39a9fdab44ee030b9868af8d7878872092c0fa34f2d405f31e87a082e135f_optim.pdf#page=9';if(!seen.has(url))result.unshift({url,label:r.family==='DH7TC'?'Installation manual IOD-4056B':'Installation manual IOD-4061C (manufacturer copy)'})}
 return result}
-function chargeAvailable(){return !current?.conflict&&current?.r32&&current.charge&&['DC9VS','DC6VS','DH6VS','DH7VS','DH9VS','DC5SE','DC4SE','DC4SQ','DH5SE','DH4SE'].includes(current.family)}
+function tcCharge(r){return !!r&&!r.conflict&&/^(DC7TCA|DH7TCA)(24|36|48|60)10A[AB*]?$/.test(r.name)&&['DC7TC','DH7TC'].includes(r.family)}
+function chargeAvailable(){return !!(tcCharge(current)||(!current?.conflict&&current?.r32&&current.charge&&['DC9VS','DC6VS','DH6VS','DH7VS','DH9VS','DC5SE','DC4SE','DC4SQ','DH5SE','DH4SE'].includes(current.family)))}
 function selection(){const s=selected;$('eu-selection').innerHTML=s?`<b>Catalog AHRI ${esc(s.ahri)}</b><p>${s.components.map(esc).join('<br>')}</p><p>${esc(s.seer2)} SEER2 · ${esc(s.eer2)} EER2 · ${esc(s.capacity)} BTU/h</p><small>Catalog record; current certification not checked.</small>`:'<p>No indoor combination selected.</p><button type="button" data-eu-go="ahri">Choose a catalog matchup</button>';
 $('eu-selection').closest('.eu-card').hidden=true;
 $('eu-air-context').innerHTML=s?'<h4>Selected indoor equipment</h4><p>'+s.components.map(esc).join('<br>')+'</p>':'<div class="eu-note">Look up the exact air-handler or furnace model directly to connect its airflow references.</div>';
@@ -6823,7 +6914,7 @@ function openAir(name){
 }
 function render(r){current=r;currentModel=$('eu-query').value.trim().toUpperCase();if(!patternMatches(r.name,currentModel))currentModel=r.name;selected=null;$('eu-workspace').hidden=false;$('eu-suggestions').replaceChildren();$('eu-model-name').textContent=r.name;$('eu-family').textContent=r.family||'Equipment reference';$('eu-model-kind').textContent=(r.r32?'R-32 reference · ':'')+(r.catalog.length?'Outdoor equipment':'Saved specification record');const tons=r.tons||r.spec.Tons||'Not listed';const stats=[['Nominal size',tons==='Not listed'?tons:tons+' tons'],['Supply voltage',r.spec.Volts||'Not listed'],['Liquid / suction',r.spec.Liquid&&r.spec.Suction?r.spec.Liquid+' / '+r.spec.Suction:'Not listed'],['Reference source','Saved guide']];$('eu-stats').innerHTML=stats.map(([k,v])=>`<div><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('');
 $('eu-specs').innerHTML=Object.entries(r.spec).map(([k,v])=>`<div class="eu-line"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')||'<p>No specification row is stored for this catalog model. Consult the manufacturer document and nameplate.</p>';$('eu-spec-pattern').textContent=r.specPattern?'Applicable saved specification pattern: '+r.specPattern+'. Confirm the installed suffix.':'';$('eu-open-equipment').hidden=!r.ref;
-const c=r.charge;const note=c?(c.ss?`Factory charge: spec sheet ${c.ss}; installation table ${c.im}. Keep the installation manual’s total-charge procedure and nameplate in view.`:`The saved spec-sheet charge is ${c.chg}, with no unit printed. Confirm the nameplate; do not assume an added unit.`):'Specification and catalog data can differ by revision. Confirm the exact nameplate, source and complete indoor combination.';$('eu-charge-note').textContent=note;$('eu-charge-context').textContent=c?`${r.family} · ${r.tons} ton · R-32. ${note}`:'No model-specific charging record is connected here. Use the original manufacturer instructions; indoor equipment and furnaces do not determine an outdoor charge target.';$('eu-open-charge').hidden=!chargeAvailable();$('eu-charge-unavailable').textContent=chargeAvailable()?'':'No automatic charge-sheet handoff is available for this record.';
+const c=r.charge;const note=c?(c.ss?`Factory charge: spec sheet ${c.ss}; installation table ${c.im}. Keep the installation manual’s total-charge procedure and nameplate in view.`:`The saved spec-sheet charge is ${c.chg}, with no unit printed. Confirm the nameplate; do not assume an added unit.`):'Specification and catalog data can differ by revision. Confirm the exact nameplate, source and complete indoor combination.';$('eu-charge-note').textContent=note;$('eu-charge-context').textContent=c?`${r.family} · ${r.tons} ton · R-32. ${note}`:tcCharge(r)?'R-32 two-stage · model-specific low-stage cooling targets and line-set charge are available in the charge sheet.': 'No model-specific charging record is connected here. Use the original manufacturer instructions; indoor equipment and furnaces do not determine an outdoor charge target.';$('eu-open-charge').hidden=!chargeAvailable();$('eu-charge-unavailable').textContent=chargeAvailable()?'':'No automatic charge-sheet handoff is available for this record.';
 $('eu-match-rows').innerHTML=r.catalog.map((x,i)=>`<tr><td><button type="button" data-eu-match="${i}" aria-pressed="false">Choose</button></td><td>${esc(x.ahri)}</td><td>${x.components.map(esc).join('<br>')}</td><td>${esc(x.seer2)}</td><td>${esc(x.eer2)}</td><td>${esc(x.capacity)}</td></tr>`).join('');$('eu-no-matches').textContent=r.catalog.length?'':'No catalog matchups are stored for this exact outdoor record. An absence here does not establish compatibility or incompatibility.';
 const docs=manuals(r),list=docs.map(d=>`<a class="eu-doc" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)} ↗<small>${esc(d.url.split('/').pop().split('?')[0])}</small></a>`).join('')||'<p>No manufacturer link is connected for this exact family. Browse Equipment → Sources.</p>';$('eu-manual-list').innerHTML=list;$('eu-overview-sources').innerHTML=list;
 const wiring=r.family==='DC9VS'&&norm(r.name).startsWith('DC9VSA2410A');$('eu-wiring-link').hidden=!wiring;if(wiring)$('eu-wiring-link').href='https://daikincomfort.com/docs/default-source/daikin-fit-heat-pump---dh6vs/im-3p761829-1b_em23a024a_24071.pdf#page=39';$('eu-wiring-context').textContent=wiring?'3P761829-1B · PDF page 39 · DC9VSA2410 · diagram 3D146717':'A model-specific wiring page has not been mapped for this record. Open the applicable manufacturer manual and confirm the model and revision.';
@@ -6840,7 +6931,7 @@ selection();tab('overview');$('eu-status').textContent=r.conflict?'Catalog model
 function search(){clearTimeout(timer);if($('page-models').checked)$('global-search').value=$('eu-query').value;const q=norm($('eu-query').value);current=null;selected=null;$('eu-workspace').hidden=true;$('eu-suggestions').replaceChildren();if(!q){$('eu-status').textContent='Enter a model number to find its saved references.';return}const exact=installed.filter(r=>r.key===q);if(exact.length===1){render(exact[0]);return}const variant=installed.filter(r=>r.name.includes('*')&&patternMatches(r.name,q));if(variant.length){const rank=Math.max(...variant.map(r=>r.key.length)),specific=variant.filter(r=>r.key.length===rank);if(specific.length===1){render(specific[0]);return}}const list=variant.length?variant:installed.filter(r=>r.key.includes(q));$('eu-status').textContent=list.length?'Choose an exact saved model record.':'No model found in the saved specifications or outdoor catalog. Try the Equipment info and Sources tabs; this lookup does not contain every model.';list.slice(0,30).forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r.name;b.onclick=()=>{ $('eu-query').value=r.name;render(r)};$('eu-suggestions').appendChild(b)});if(list.length>30)$('eu-status').textContent+=' Showing the first 30; enter more of the model number.'}
 root.addEventListener('click',e=>{const tabButton=e.target.closest('[data-eu-tab]'),quick=e.target.closest('[data-eu-go]'),match=e.target.closest('[data-eu-match]');if(tabButton)tab(tabButton.dataset.euTab);if(quick)tab(quick.dataset.euGo);if(match&&current){selected=current.catalog[Number(match.dataset.euMatch)];root.querySelectorAll('[data-eu-match]').forEach(b=>{const on=b===match;b.setAttribute('aria-pressed',on);b.textContent=on?'Selected':'Choose';b.closest('tr').classList.toggle('eu-chosen',on)});selection()}});
 let timer;$('eu-search').onsubmit=e=>{e.preventDefault();clearTimeout(timer);search()};$('eu-query').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(search,180)});
-$('eu-open-equipment').onclick=()=>openReference(current?.ref);$('eu-open-airflow').onclick=()=>go('page-air');$('eu-open-charge').onclick=()=>{if(!chargeAvailable())return;go('page-charge');$('q-ref').querySelector('[data-r="32"]').click();$('q-unit').value=current.family==='DC6VS'?(currentModel.startsWith('DC6VSA')?'DC6VSA':'DC6VSS'):current.family;$('q-unit').dispatchEvent(new Event('change'));const option=Array.from($('q-tons').options).find(o=>Number(o.value)===Number(current.tons));if(option){$('q-tons').value=option.value;$('q-tons').dispatchEvent(new Event('change'))}};
+$('eu-open-equipment').onclick=()=>openReference(current?.ref);$('eu-open-airflow').onclick=()=>go('page-air');$('eu-open-charge').onclick=()=>{if(!chargeAvailable())return;go('page-charge');$('q-ref').querySelector('[data-r="32"]').click();$('q-unit').value=current.family==='DC6VS'?(currentModel.startsWith('DC6VSA')?'DC6VSA':'DC6VSS'):current.family;$('q-unit').dispatchEvent(new Event('change'));const option=Array.from($('q-tons').options).find(o=>Number(o.value)===Number(tcCharge(current)?Number(current.name.slice(6,8))/12:current.tons));if(option){$('q-tons').value=option.value;$('q-tons').dispatchEvent(new Event('change'))}};
 $('eu-print').onclick=()=>{if(!current)return;const r=current;printSheet.innerHTML=`<h1>Casteel · Equipment reference summary</h1><h2>${esc(r.name)}</h2><p>${esc(r.family)} · ${r.r32?'R-32 reference':'Confirm applicability in the original source'}</p><dl>${Object.entries(r.spec).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p>${esc($('eu-spec-pattern').textContent)}</p><p>${esc($('eu-charge-note').textContent)}</p><h3>Manufacturer source links</h3>${manuals(r).map(d=>`<p>${esc(d.label)}<br><a href="${esc(d.url)}">${esc(d.url)}</a></p>`).join('')}`;printSheet.hidden=false;document.body.dataset.printEquipment='true';window.print()};window.addEventListener('afterprint',()=>{delete document.body.dataset.printEquipment;printSheet.hidden=true});
 $('page-ahri').addEventListener('change',()=>{if($('page-ahri').checked)go('page-models')});
 $('eu-query').value='DC9VSA2410A';search();
