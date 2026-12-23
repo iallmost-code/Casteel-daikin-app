@@ -7173,7 +7173,7 @@ aside small{margin-top:18px}aside button{padding-block:9px}.head{margin-top:14px
 #diagnostic{scroll-margin-top:14px;--ice:#60d6ff}
 #diagnostic label{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:550;color:#c9def1;min-width:0}
 #diagnostic input{min-width:0;flex:1;padding:10px 12px;border-radius:7px;border:1px solid #31516c;background:#061728;color:white;font:500 14px Desk,sans-serif}
-#diagnostic input:focus{outline:2px solid #50c9ff;outline-offset:1px}
+#diagnostic input:focus{outline:2px solid var(--ice);outline-offset:1px}
 .report-head{background:linear-gradient(115deg,#102743,#07466c);border:1px solid #24618b;border-radius:14px 14px 0 0;padding:22px 24px}
 .report-head small{color:var(--ice)}
 .report-head h1{margin:6px 0 0;font-size:29px;letter-spacing:-.9px}
@@ -7186,7 +7186,18 @@ aside small{margin-top:18px}aside button{padding-block:9px}.head{margin-top:14px
 .report-info{font-size:13px;color:#aec6dc;margin:15px 2px;line-height:1.5}
 #diagnostic section{scroll-margin-top:112px;background:#0d2035;border:1px solid #24435d;border-radius:12px;margin-bottom:18px;padding:0 20px 12px}
 #diagnostic h2{display:flex;align-items:center;gap:10px;color:var(--ice);font-size:17px;letter-spacing:-.3px;padding:17px 0}
-#diagnostic section:nth-of-type(2){--ice:#52e1cf}
+#diagnostic section:nth-of-type(1),.report-jumps button:nth-child(1){--ice:#69caff;--ink:#095891;--wash:#e0f2ff;--stripe:#1286ce}
+#diagnostic section:nth-of-type(2),.report-jumps button:nth-child(2){--ice:#53e2cd;--ink:#08625b;--wash:#def6f1;--stripe:#009988}
+#diagnostic section:nth-of-type(3),.report-jumps button:nth-child(3){--ice:#ffbf70;--ink:#8b480b;--wash:#fff0d7;--stripe:#e68419}
+#diagnostic h2::after{content:attr(data-number);margin-left:auto;font:700 12px Desk,sans-serif;letter-spacing:1px}
+@media screen{
+ .report-jumps button{color:var(--ice);background:color-mix(in srgb,var(--ice) 8%,transparent)}
+ .report-jumps button:hover{background:color-mix(in srgb,var(--ice) 19%,transparent)}
+ #diagnostic section{border-color:color-mix(in srgb,var(--ice) 30%,#10233a)}
+ #diagnostic h2{margin:0 -20px;padding:14px 18px;border-radius:11px 11px 0 0;border-left:4px solid var(--ice);background:linear-gradient(100deg,color-mix(in srgb,var(--ice) 15%,transparent),transparent)}
+ #diagnostic h2 svg{width:22px;height:22px}
+ #diagnostic .report-row:focus-within label:focus-within{color:var(--ice)}
+}
 .report-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:18px;border-top:1px solid #203b53;padding:9px 0}
 .report-row label:nth-child(2):last-child{grid-column:span 2}
 .paper-value{display:none}
@@ -7199,17 +7210,20 @@ aside small{margin-top:18px}aside button{padding-block:9px}.head{margin-top:14px
  .report-tools button{font-size:12px;padding:8px}
 }
 @media print{
- :host{color:black;font:10pt Arial,sans-serif}
- aside,#inline,#view,dialog,.report-info,.report-tools,#diagnostic svg,#diagnostic input{display:none!important}
+ :host{color:#112e47;font:10pt Desk,Arial,sans-serif}
+ #diagnostic{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ aside,#inline,#view,dialog,.report-info,.report-tools,#diagnostic input{display:none!important}
  #diagnostic section,.report-head{background:none;border:0;padding:0;margin:0}
- .report-head{border-bottom:2px solid #163554;padding-bottom:6pt}
- .report-head h1{font-size:17pt;margin-top:3pt}
- .report-head small{color:#23435b;font-size:9pt}
- .report-head label{width:42%}
- #diagnostic h2{font:bold 11pt Arial,sans-serif;color:#17354a;padding:5pt 0;margin:6pt 0 0;border-bottom:1pt solid #536d80;break-after:avoid}
- .report-row{break-inside:avoid;gap:10pt;min-height:23pt;padding:3pt 0;border:0}
- #diagnostic label{font:9pt Arial,sans-serif;gap:4pt;color:black;align-items:baseline}
- .paper-value{display:block;flex:1;min-width:0;min-height:14pt;white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:.6pt solid #728190;font-weight:bold}
+ .report-head{border-top:3pt solid #107bbd;border-radius:0;padding:9pt 0 3pt}
+ .report-head h1{font-size:20pt;margin-top:3pt;letter-spacing:-.7pt}
+ .report-head small{color:#10649a;font-size:7.5pt;letter-spacing:1pt}
+ #diagnostic .report-head label{width:39%;font-weight:700;background:#edf6fc;border:1pt solid #b8d2e3;padding:6pt 9pt 8pt;border-radius:4pt}
+ #diagnostic h2{font-size:11pt;line-height:1.2;color:var(--ink);background:var(--wash);padding:5pt 8pt;margin:8pt 0 2pt;border-left:4pt solid var(--stripe);border-radius:2pt;gap:6pt;break-after:avoid}
+ #diagnostic h2 svg{width:13pt;height:13pt;stroke-width:2}
+ #diagnostic h2::after{font-size:8pt}
+ .report-row{break-inside:avoid;gap:10pt;min-height:22pt;padding:3pt 2pt;border:0}
+ #diagnostic label{font:500 8.5pt Desk,Arial,sans-serif;gap:4pt;color:#193349;align-items:baseline}
+ .paper-value{display:block;flex:1;min-width:0;min-height:14pt;white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:.65pt solid #8299a8;color:#101820;font-weight:650}
 }
 </style>
 <aside><div class="brand"><div class="daikin"><i></i>DAIKIN</div><small>Service guide</small></div>${nav('start')}<small>Service tools</small>${primary.map(nav).join('')}<small>Reference</small>${nav('dip')}${nav('wiring')}${nav('catalog')}${nav('sources')}<small>Workspace</small><button id="open-report" aria-controls="diagnostic">${I('file-text')}Diagnostic Form</button><button data-mode="Saved">${I('bookmark')}Saved</button><button data-mode="Recent">${I('history')}Recent</button><button data-mode="Notes">${I("notebook-pen")}Call notes</button><div class="tail"><div style="margin-top:12px">Daikin · Goodman · Amana</div></div></aside>
@@ -7313,7 +7327,7 @@ report.innerHTML = `
   <p class="report-info">Include units with your readings. Entries stay here as you switch tools. Print or save before reloading or closing this tab.</p>
   ${reportSections.map(([title, icon, fields], i) => `
     <section aria-labelledby="report-title-${i}">
-      <h2 id="report-title-${i}">${I(icon)}${title}</h2>
+      <h2 id="report-title-${i}" data-number="0${i+1}">${I(icon)}${title}</h2>
       ${fields.map(row => `<div class="report-row">${row.map(reportField).join('')}</div>`).join('')}
     </section>`).join('')}`
 const reportInputs = [...report.querySelectorAll('input')]
