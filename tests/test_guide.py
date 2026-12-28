@@ -69,6 +69,20 @@ class GuideTests(unittest.TestCase):
     def search(self, query):
         self.page.locator('#global-search').fill(query)
 
+    def test_dmvt_p1400_tables_match_io_4040b(self):
+        source = (Path(__file__).resolve().parents[1] / 'index.html').read_text(encoding='utf-8')
+        card = source[source.index('<details id="reference-73"'):]
+        card = card[:card.index('</details>')]
+        rows = [re.findall(r'<td>(.*?)</td>', row) for row in re.findall(r'<tr>(.*?)</tr>', card)]
+        printed = [
+            'A OFF OFF OFF OFF OFF OFF OFF OFF', 'B ON OFF ON OFF ON OFF ON OFF',
+            'C OFF ON OFF ON OFF ON OFF ON', 'D ON ON ON ON ON ON ON ON',
+            '3 ON ON ON 550 550 630 NR NR NR NR', '5 ON ON OFF 650 650 735 735 880 1040 1135',
+            '6 ON OFF ON 700 700 810 810 880 1170 1265', '8 ON OFF OFF 800 800 925 925 1045 1260 1375',
+        ]
+        for line in printed:
+            self.assertIn(line.split(), rows)
+
     def test_real_model_suggestions_and_dip_shortcut(self):
         self.search('DX6VS')
         names = self.page.locator('#model-suggestions button strong').all_text_contents()
